@@ -14,7 +14,7 @@
 
 **DIFASE** is an interactive platform developed as part of an **ongoing master's research project in Electrical Engineering** by **Ana Luiza S. Tavares**.
 
-The research investigates how **diffusion-based probabilistic models** can characterize changes in electroencephalographic (EEG) activity preceding epileptic seizures. The platform serves as a digital showcase for the project's scientific questions, methodological foundations, research data and findings as they become available.
+The research investigates whether **conditional diffusion models** can represent the probability distribution of electroencephalographic (EEG) activity before epileptic seizures, and whether that representation distinguishes the pre-ictal period from a distant pre-seizure baseline. The platform serves as a digital showcase for the project's scientific questions, methodological foundations, research data and findings as they become available.
 
 Rather than acting as a clinical application or a portal for running a trained diffusion network, DIFASE emphasizes **accessible, interactive explanations of the research process**, from exploring electrophysiological recordings to understanding generative diffusion models and their architecture.
 
@@ -22,19 +22,24 @@ Rather than acting as a clinical application or a portal for running a trained d
 
 ## Research focus
 
-EEG recordings are commonly discussed in terms of interictal, pre-ictal and ictal states. This project investigates a more continuous description: whether the statistical distribution of EEG signals changes in a structured, reproducible way as seizure onset approaches.
+No single EEG marker reliably announces an epileptic seizure. The research asks whether the **multivariate probability distribution** of EEG recorded before a seizure differs, in a reproducible way, from EEG recorded far from it, and whether a diffusion model can learn that difference.
 
-A central modeling objective is the family of conditional distributions
+The study uses the **CHB-MIT Scalp EEG Database**. A conditional diffusion model, adapted from Vetter, Macke and Gao (2024), learns
 
 $$
-p_{\theta}(x\mid\tau),
+p_{\theta}(x \mid \text{state}), \qquad x \in \mathbb{R}^{C \times L}
 $$
 
-where $x$ is a multichannel EEG segment, $\tau$ is the time remaining until seizure onset, and $p_{\theta}$ denotes the distribution approximated by a generative diffusion model.
+from short multichannel EEG windows ($C$ channels, $L$ samples), for two states: a **distant pre-seizure baseline** and the **pre-ictal** period.
 
-The research explores whether this framework can help characterize pre-ictal dynamics, compare real and generated signal properties, and investigate time-conditioned generative decoding. These are **research objectives**, not claims that a trained or clinically validated model is already available on this website.
+1. **Generative validity.** The model must first generate EEG whose temporal, spectral and multichannel statistics match real recordings.
+2. **Probabilistic discrimination.** For each new window, the generative score
+   $$S(x) = \log p_{\theta}(x \mid \text{pre-ictal}) - \log p_{\theta}(x \mid \text{baseline})$$
+   measures which learned distribution explains it better. The difference must hold on seizures the model never saw.
 
-The methodological starting point is the work of **Vetter, Macke and Gao (2024)** on denoising diffusion probabilistic models for neurophysiological time series.
+**Future interest — temporal dynamics.** If that evidence holds, a future direction is to follow $S$ along $\tau$, the time remaining until seizure onset, and see whether it changes gradually, abruptly or not at all.
+
+The diffusion step $t$ and the time to onset $\tau$ are different variables. A likelihood is not a clinical risk. These are **research objectives**, not claims that a trained or validated model is available on this website.
 
 ## Explore the platform
 
@@ -42,9 +47,9 @@ DIFASE currently includes **three interactive modules**:
 
 | Module | What you can explore |
 | --- | --- |
-| **EEG Data Explorer** | Navigate a continuous EEG recording, inspect seizure annotations, select channels and frequency bands, examine power spectral density (PSD), and explore a frequency-specific scalp map. |
+| **EEG Data Explorer** | Navigate a CHB-MIT seizure excerpt, switch between pre-filtered frequency bands, and compare the power spectral density (PSD) and a frequency-specific scalp map before, during and after the seizure. |
 | **Diffusion Playground** | Interactively examine the forward diffusion process, control diffusion timesteps and noise settings, and animate the progressive corruption of a signal. |
-| **Architecture Explorer** | Follow an interactive DDPM architecture diagram, zoom into individual stages, take a guided tour, and understand which modeling choices distinguish the approach described by Vetter et al. from a conventional DDPM. |
+| **Architecture Explorer** | Follow an interactive DDPM architecture diagram, zoom into individual stages, take a guided tour, and highlight the choices that distinguish the approach of Vetter et al. from a conventional DDPM (correlated noise, long convolutions, channel mixing). |
 
 The website is deliberately a **scientific communication and visualization platform**, not an inference service. The diffusion animations illustrate model principles; the Architecture Explorer is an educational interpretation of the published methodology, not a computational graph exported from a trained project model.
 
@@ -52,18 +57,30 @@ Additional research-oriented modules will be introduced as the project develops 
 
 ## EEG reference recording
 
-The EEG Data Explorer currently uses a single preprocessed recording derived from the **Temple University Hospital (TUH) EEG Epilepsy Corpus, version 3.0.0**.
+The EEG Data Explorer shows one excerpt from the **CHB-MIT Scalp EEG Database v1.0.0** (Children's Hospital Boston and MIT, distributed by PhysioNet), the dataset used in the research:
 
-The reference recording contains:
+- record **chb01_03** (subject chb01), 10 minutes from 2696 s to 3296 s of the file;
+- the expert-annotated seizure at **2996–3036 s** (05:00–05:40 in the viewer): five minutes before onset, the 40-second seizure, and four minutes and twenty seconds after it;
+- **18 bipolar channels** of the 10–20 system (FP1-F7 … CZ-PZ), **256 Hz**, amplitudes in **µV**.
 
-- **19 EEG channels**, sampled at **256 Hz**;
-- approximately **10 minutes and 21 seconds** of continuous data;
-- an annotated seizure beginning at approximately **05:00**;
-- preprocessing that includes filtering, channel screening and per-channel normalization.
+The record was chosen among the chb01 seizures outside the research's locked test span (s01–s05) using the recording QC tables: no flat or saturated channels, the sharpest onset and the largest ictal/pre-onset amplitude ratio.
 
-The viewer supports full-recording navigation, with visual emphasis on the annotated seizure and an exploratory period preceding its onset. This pre-onset highlight is an **interface convention**, not an independently supplied clinical annotation. Display amplitudes are normalized; the scalp map visualizes sensor-level spectral measures and **does not perform cortical source localization**.
+All processing happens offline in [`prepare_recording.py`](prepare_recording.py); the browser only draws precomputed data:
 
-**Data provenance:** [TUH EEG Corpus](https://isip.piconepress.com/projects/tuh_eeg/).
+- zero-phase Butterworth band-pass 0.5–100 Hz (order 4) on the whole one-hour file. The research pipeline uses 0.5–45 Hz; the website keeps up to 100 Hz so the fast ictal activity stays visible;
+- a 1 Hz-wide zero-phase notch at the 60 Hz mains line, and narrow (0.15 Hz) notches at 16, 32, 44, 48, 64, 76, 80, 96 and 112 Hz, the strongest lines of a non-physiological 4 Hz instrumentation comb in this file. The broad dip around 60 Hz in the spectrum is already present in the raw recording;
+- one pre-filtered copy per band (delta 0.5–4, theta 4–8, alpha 8–13, beta 13–30, low gamma 30–45, high gamma 45–100 Hz), filtered on the whole file before cutting the excerpt and stored as int16 at 64–256 Hz;
+- Welch PSD, relative band power and mean spectral frequency per channel for *before onset*, *seizure*, *after seizure* and the whole excerpt.
+
+To rebuild the data (numpy and scipy required):
+
+```bash
+python prepare_recording.py --edf /path/to/chbmit/chb01/chb01_03.edf --onset 2996 --offset 3036 --before 300 --after 260 --out data/chbmit
+```
+
+Files in `data/chbmit/`: `manifest.json` plus one `<band>.i16` per band; the matching `.js` files are base64 copies used when `index.html` is opened directly from disk (`file://`). The scalp map places each bipolar channel midway between its two electrodes and **does not perform cortical source localization**.
+
+**Data provenance and license:** [CHB-MIT Scalp EEG Database](https://physionet.org/content/chbmit/1.0.0/), Open Data Commons Attribution License v1.0. Please cite Shoeb, A. (2009), *Application of machine learning to epileptic seizure onset detection and treatment*, PhD thesis, MIT; and Goldberger, A. et al. (2000), PhysioBank, PhysioToolkit, and PhysioNet, *Circulation* 101(23):e215–e220.
 
 ## Scientific foundation
 
