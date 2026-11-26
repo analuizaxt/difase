@@ -43,8 +43,7 @@
       <section class="about-section" id="aboutSection">
         <div class="about-copy reveal">
           <h2>Beyond the<br><em>waveform.</em></h2>
-          <p>DIFASE is an interactive research space for exploring EEG recordings, understanding diffusion models, and investigating how brain activity changes as an epileptic seizure approaches.</p>
-          <p class="about-secondary">From continuous EEG recordings to generative modeling: a visual research showcase grounded in published methods and reproducible evidence.</p>
+          <p>DIFASE is an interactive research space for exploring electroencephalography (EEG) recordings, understanding diffusion models, and investigating how brain activity changes as an epileptic seizure approaches.</p>
           <a class="line-link" href="#/objective">Read the research question</a>
         </div>
         <div class="about-art reveal" id="aboutArt" aria-hidden="true">
@@ -56,14 +55,29 @@
       <section class="objective-section" id="objectiveSection" aria-labelledby="objectiveTitle">
         <div class="objective-head reveal">
           <h2 id="objectiveTitle">What changes<br><em>before a seizure?</em></h2>
-          <p>No single EEG marker reliably announces an epileptic seizure. This master’s research looks instead at the <strong>probability distribution</strong> of multichannel EEG: by conditioning a diffusion network on the brain state, either far from a seizure or shortly before one, it asks whether the network can learn how these two distributions differ, and whether that difference holds on seizures it has never seen.</p>
+          <p>No single EEG marker reliably announces an epileptic seizure. This master’s research looks instead at the <strong>probability distribution</strong> of multichannel brain recordings: by conditioning a diffusion network on the brain state, either far from a seizure or shortly before one, it asks whether the network can learn how these two distributions differ, and whether that difference holds on seizures it has never seen.</p>
         </div>
-        <ol class="objective-steps">
-          <li class="reveal"><span class="objective-index">01</span><h3>Learn the distributions</h3><p>A conditional diffusion model, adapted from Vetter, Macke &amp; Gao (2024), learns p<sub>θ</sub>(x | state) from short multichannel EEG windows recorded in patients with epilepsy (CHB-MIT). Two states are modelled: a <em>distant pre-seizure baseline</em> and the <em>pre-ictal</em> period. First, it has to generate EEG that is statistically plausible.</p></li>
-          <li class="reveal"><span class="objective-index">02</span><h3>Weigh the evidence</h3><p>For every new window, a generative score compares how well each learned distribution explains it. The difference must hold on seizures the model never saw during training, not only on the data it learned from.</p><code class="objective-formula">S(x) = log p<sub>θ</sub>(x | pre-ictal) − log p<sub>θ</sub>(x | baseline)</code></li>
-          <li class="reveal objective-future"><span class="objective-index">FUTURE INTEREST</span><h3>Follow it in time</h3><p>If that evidence holds, a future direction is to follow S along τ, the time remaining until seizure onset, and see whether it changes gradually, abruptly, or not at all.</p></li>
+        <ol class="stage-track reveal" aria-label="Research stages">
+          <li class="stage is-current" style="--fill:.45">
+            <div class="stage-rule" aria-hidden="true"><span></span></div>
+            <div class="stage-meta"><span>01</span><span class="stage-status">Current stage</span></div>
+            <h3>Learn the distributions</h3>
+            <p>A conditional diffusion model, adapted from Vetter, Macke &amp; Gao (2024), learns p<sub>θ</sub>(x | state) from short multichannel EEG windows recorded in patients with epilepsy (CHB-MIT). Two states are modelled: a <em>distant pre-seizure baseline</em> and the <em>pre-ictal</em> period. First, it has to generate EEG that is statistically plausible.</p>
+          </li>
+          <li class="stage">
+            <div class="stage-rule" aria-hidden="true"><span></span></div>
+            <div class="stage-meta"><span>02</span><span class="stage-status">Next</span></div>
+            <h3>Weigh the evidence</h3>
+            <p>For every new window, a generative score compares how well each learned distribution explains it. The difference must hold on seizures the model never saw during training, not only on the data it learned from.</p>
+            <p class="stage-formula">S(x) = log p<sub>θ</sub>(x | pre-ictal) − log p<sub>θ</sub>(x | baseline)</p>
+          </li>
+          <li class="stage is-future">
+            <div class="stage-rule" aria-hidden="true"><span></span></div>
+            <div class="stage-meta"><span>—</span><span class="stage-status">Future interest</span></div>
+            <h3>Follow it in time</h3>
+            <p>If that evidence holds, a future direction is to follow S along τ, the time remaining until seizure onset, and see whether it changes gradually, abruptly, or not at all.</p>
+          </li>
         </ol>
-        <p class="objective-note reveal"><strong>About this website.</strong> DIFASE shares an ongoing master’s research project, presenting its methods and data as the work develops and its results once they are validated.</p>
       </section>
 
       <section class="module-index" id="moduleSection">
